@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的导航页</title>
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --text: #ffffff;
+    --sub: #888888;
+    --accent: #4ade80;
+    --accent-bg: rgba(74, 222, 128, 0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: 30px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 10px;
+  }
+  header p {
+    color: var(--sub);
+    margin: 0;
+    font-size: 14px;
+  }
+  .search-wrap {
+    margin-bottom: 20px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+  }
+  .search-input::placeholder {
+    color: var(--sub);
+  }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--sub);
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #121212;
+    font-weight: 500;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: block;
+    background: var(--card);
+    padding: 20px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .card:active {
+    transform: scale(0.98);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .card p {
+    font-size: 13px;
+    color: var(--sub);
+    line-height: 1.6;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .badge.paid {
+    background: rgba(245,158,11,.15);
+    color: #fbbf24;
+  }
+  .empty {
+    text-align: center;
+    color: var(--sub);
+    padding: 60px 0;
+    font-size: 14px;
+    display: none;
+  }
+  footer {
+    text-align: center;
+    color: var(--sub);
+    font-size: 12px;
+    margin-top: 56px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>我的导航页</h1>
+  <p>夸克网盘资源分享</p>
+</header>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="搜索资源..." class="search-input">
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="grid" id="grid"></div>
+
+<div class="empty" id="empty">暂无匹配资源</div>
+
+<footer>© 2026 我的导航页</footer>
+
+<script>
+const DATA = [
+  {
+    category: "影视资源分享",
+    items: [
+      {
+        name: "影视合集",
+        desc: "夸克网盘 · 点击跳转查看/转存",
+        url: "https://pan.quark.cn/s/099a7a9a5f54",
+        icon: "🎬",
+        badge: "免费"
+      },
+      {
+        name: "GTA6 pc版",
+        desc: "夸克网盘 · 点击跳转查看/转存（注意甄别安全风险）",
+        url: "https://pan.quark.cn/s/233432c44ae6",
+        icon: "🎮",
+        badge: "免费"
+      }
+    ]
+  }
+];
+
+const tabsEl = document.getElementById('tabs');
+const gridEl = document.getElementById('grid');
+const emptyEl = document.getElementById('empty');
+const searchEl = document.getElementById('search');
+
+let currentCat = '全部';
+
+const cats = ['全部', ...DATA.map(d => d.category)];
+cats.forEach(c => {
+  const t = document.createElement('div');
+  t.className = 'tab' + (c === currentCat ? ' active' : '');
+  t.textContent = c;
+  t.onclick = () => {
+    currentCat = c;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    render();
+  };
+  tabsEl.appendChild(t);
+});
+
+function render() {
+  const kw = searchEl.value.trim().toLowerCase();
+  gridEl.innerHTML = '';
+  let count = 0;
+
+  DATA.forEach(group => {
+    if (currentCat !== '全部' && group.category !== currentCat) return;
+    group.items.forEach(item => {
+      const matchKw = !kw || item.name.toLowerCase().includes(kw) || item.desc.toLowerCase().includes(kw);
+      if (matchKw) {
+        const a = document.createElement('a');
+        a.className = 'card';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = `
+          ${item.badge ? `<span class="badge ${item.badge === '付费' ? 'paid' : ''}">${item.badge}</span>` : ''}
+          <div class="card-top">
+            <div class="icon">${item.icon || '🔗'}</div>
+            <h3>${item.name}</h3>
+          </div>
+          <p>${item.desc}</p>
+        `;
+        gridEl.appendChild(a);
+        count++;
+      }
+    });
+  });
+
+  emptyEl.style.display = count === 0 ? 'block' : 'none';
+}
+
+searchEl.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
